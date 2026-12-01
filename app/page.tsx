@@ -1,20 +1,16 @@
 import { AttendanceSection } from "../components/attendance-section";
-import { Brand } from "../components/brand";
 import { DifferencesSection } from "../components/differences-section";
 import { HeroSection } from "../components/hero-section";
 import { MaintenanceSection } from "../components/maintenance-section";
 import { ServicesSection } from "../components/services-section";
 import { SiteFooter } from "../components/site-footer";
+import { SiteHeader } from "../components/site-header";
 
 export default function Home() {
   return (
-    <>
+    <div id="inicio">
       <a className="skip-link" href="#conteudo">Ir para o conteúdo</a>
-      <header className="site-header" id="inicio">
-        <div className="container header-inner">
-          <Brand />
-        </div>
-      </header>
+      <SiteHeader />
       <main id="conteudo" tabIndex={-1}>
         <HeroSection />
         <MaintenanceSection />
@@ -23,6 +19,6 @@ export default function Home() {
         <ServicesSection />
       </main>
       <SiteFooter />
-    </>
+    </div>
   );
 }

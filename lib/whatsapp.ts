@@ -1,4 +1,4 @@
-const phone = "5511959856400";
+export const whatsappContact = "https://wa.me/5511959856400";
 
 const messages = {
   maintenance: "Olá! Gostaria de solicitar um orçamento de manutenção de empilhadeira. Bairro: ___ | Marca: ___ | Modelo: ___ | Motivo do contato: ___",
@@ -7,5 +7,5 @@ const messages = {
 };
 
 export function whatsapp(service: keyof typeof messages) {
-  return `https://wa.me/${phone}?text=${encodeURIComponent(messages[service])}`;
+  return `${whatsappContact}?text=${encodeURIComponent(messages[service])}`;
 }

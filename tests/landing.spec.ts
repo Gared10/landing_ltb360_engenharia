@@ -12,7 +12,7 @@ test("permite solicitar orçamento de manutenção em São Paulo", async ({ page
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Manutenção de empilhadeiras em São Paulo");
   await expect(page.getByText("Atendimento na cidade de São Paulo")).toBeVisible();
 
-  const quote = page.getByRole("link", { name: "Solicitar orçamento" });
+  const quote = page.getByRole("main").getByRole("link", { name: "Solicitar orçamento" });
   await expectWhatsApp(quote, "Olá! Gostaria de solicitar um orçamento de manutenção de empilhadeira. Bairro: ___ | Marca: ___ | Modelo: ___ | Motivo do contato: ___");
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Ir para o conteúdo" })).toBeFocused();
@@ -22,7 +22,7 @@ test("permite solicitar orçamento de manutenção em São Paulo", async ({ page
   expect(await quote.evaluate((element) => getComputedStyle(element).outlineStyle)).toBe("solid");
 
   const images = page.locator("img");
-  await expect(images).toHaveCount(4);
+  await expect(images).toHaveCount(7);
   for (const image of await images.all()) {
     await image.scrollIntoViewIfNeeded();
     await expect.poll(() => image.evaluate((element) => (element as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
@@ -59,16 +59,80 @@ test("permite consultar locação e peças com mensagens próprias", async ({ pa
   await expect(page.getByRole("main").getByRole("heading", { level: 2 })).toHaveText([
     "Manutenção preventiva e corretiva",
     "Diferenciais da LTB360",
+    "Como funciona o atendimento",
     "Locação e peças",
   ]);
   const rental = page.getByRole("link", { name: "Consultar disponibilidade" });
   const parts = page.getByRole("link", { name: "Consultar peças" });
   await expectWhatsApp(rental, "Olá! Gostaria de consultar a disponibilidade de locação de empilhadeira. Equipamento: ___ | Período: ___");
   await expectWhatsApp(parts, "Olá! Gostaria de consultar uma peça para empilhadeira. Componente: ___ | Marca: ___ | Modelo: ___");
-  await page.getByRole("link", { name: "Solicitar orçamento" }).focus();
+  await page.getByRole("main").getByRole("link", { name: "Solicitar orçamento" }).focus();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Como funciona o atendimento" })).toBeFocused();
   for (const link of [rental, parts]) {
     await page.keyboard.press("Tab");
     await expect(link).toBeFocused();
     expect(await link.evaluate((element) => getComputedStyle(element).outlineStyle)).toBe("solid");
   }
+});
+
+test("navega pelo cabeçalho e mantém o orçamento acessível", async ({ page }, testInfo) => {
+  await page.goto("/");
+  const header = page.getByRole("banner");
+  const nav = header.getByRole("navigation", { name: "Menu principal" });
+  const menu = header.getByRole("button", { name: "Menu" });
+  const quote = header.getByRole("link", { name: "Solicitar Orçamento", exact: true });
+  const heroQuote = page.getByRole("main").getByRole("link", { name: "Solicitar orçamento" });
+  await expect(quote).toHaveAttribute("href", (await heroQuote.getAttribute("href")) ?? "");
+  const mobile = testInfo.project.name === "celular";
+
+  if (mobile) {
+    await menu.focus();
+    await page.keyboard.press("Enter");
+    await expect(menu).toHaveAttribute("aria-expanded", "true");
+    await page.keyboard.press("Enter");
+    await expect(menu).toHaveAttribute("aria-expanded", "false");
+  }
+
+  for (const [label, heading] of [
+    ["Manutenção", "Manutenção preventiva e corretiva"],
+    ["Diferenciais", "Diferenciais da LTB360"],
+    ["Locação e peças", "Locação e peças"],
+  ]) {
+    if (mobile) {
+      await expect(menu).toHaveAttribute("aria-expanded", "false");
+      await expect(nav).toBeHidden();
+      await menu.focus();
+      await page.keyboard.press("Enter");
+      await expect(menu).toHaveAttribute("aria-expanded", "true");
+      await page.keyboard.press("Tab");
+      await expect(nav.getByRole("link", { name: "Manutenção", exact: true })).toBeFocused();
+    }
+    const link = nav.getByRole("link", { name: label, exact: true });
+    if (mobile) {
+      await link.focus();
+      expect(await link.evaluate((element) => getComputedStyle(element).outlineStyle)).toBe("solid");
+      await page.keyboard.press("Enter");
+      await expect(menu).toHaveAttribute("aria-expanded", "false");
+    } else {
+      await link.click();
+    }
+    const destination = page.getByRole("heading", { name: heading, exact: true });
+    await expect(destination).toBeFocused();
+    await expect(destination).toBeInViewport();
+    await expect.poll(async () => (await destination.boundingBox())!.y).toBeGreaterThanOrEqual((await header.boundingBox())!.height);
+  }
+  await expect(quote).toBeInViewport();
+});
+
+test("explica as etapas do atendimento a partir da manutenção", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Como funciona o atendimento" }).click();
+  const attendance = page.getByRole("region", { name: "Como funciona o atendimento" });
+  await expect(attendance.getByRole("heading", { level: 2 })).toBeInViewport();
+  await expect(attendance.getByRole("heading", { level: 3 })).toHaveText([
+    "Envie os dados pelo WhatsApp",
+    "A equipe avalia a solicitação",
+    "Combine o diagnóstico no local",
+  ]);
 });
