@@ -7,17 +7,17 @@ const differences = [
   {
     image: facilitation,
     title: "Facilidade para resolver o problema",
-    description: "Conte à equipe o que está acontecendo com a empilhadeira para definir o próximo passo.",
+    description: "A equipe analisa os dados da empilhadeira e o motivo do contato para orientar o próximo passo. Quando necessário, combina uma visita para diagnosticar a falha no local.",
   },
   {
     image: speed,
     title: "Agilidade na execução",
-    description: "A equipe conduz o serviço com atenção ao impacto da parada na sua operação.",
+    description: "A equipe considera o impacto da parada da empilhadeira na sua operação ao avaliar a solicitação.",
   },
   {
     image: quality,
     title: "Verificação da qualidade das peças",
-    description: "A equipe da LTB360 confere a qualidade das peças para empilhadeiras.",
+    description: "A própria equipe da LTB360 confere a qualidade das peças para empilhadeiras.",
   },
 ];
 

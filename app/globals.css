@@ -371,6 +371,8 @@ main,
 .attendance-steps li::marker { color: var(--orange); font-weight: 800; }
 .attendance-steps p { margin: 8px 0 0; }
 
+.attendance-quote { margin-top: 24px; }
+
 .section-link {
   display: inline-block;
   margin-top: 18px;
